@@ -1,63 +1,209 @@
 .container {
-  width: 600px;
-  border: 1px solid #ccc;
-  padding: 50px;
-  border-radius: 8px;
+  display: grid;
+  gap: 20px;
+}
+
+.uploadCard,
+.libraryCard,
+.statusCard,
+.statusCardError,
+.emptyState {
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 14px 35px rgba(15, 23, 42, 0.05);
+}
+
+.uploadCard,
+.libraryCard {
+  padding: 22px;
+}
+
+.uploadCard {
+  display: grid;
+  gap: 18px;
+}
+
+.uploadCopy {
+  display: grid;
+  gap: 6px;
+}
+
+.sectionLabel {
+  margin: 0;
+  color: #7990a9;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sectionTitle,
+.listTitle {
+  margin: 0;
+  color: #18212f;
+  letter-spacing: -0.03em;
+}
+
+.sectionTitle {
+  font-size: 1.4rem;
+}
+
+.listTitle {
+  font-size: 1.15rem;
+}
+
+.sectionDescription {
+  margin: 0;
+  max-width: 65ch;
+  color: #617085;
 }
 
 .uploadForm {
-  margin-top: 20px;
-}
-
-.uploadInput {
-  margin-bottom: 10px;
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-
-.mainInputContainer {
-  width: 100%;
-  margin: 0px 0px 50px 0px;
+  display: grid;
+  gap: 12px;
 }
 
 .mainInput {
-  padding: 5px;
-  border: 1px solid #ccc;
-  margin: auto;
-  display: block;
-  width: 560px;
-  height: 20px;
-  margin-bottom: 20px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #18212f;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.mainInput::file-selector-button {
+  margin-right: 14px;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #dceeff, #e2f5ea);
+  color: #233245;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mainInput::file-selector-button:hover {
+  background: linear-gradient(135deg, #cfe5ff, #d5efdf);
+}
+
+.mainInput:focus-visible {
+  outline: 2px solid rgba(134, 180, 232, 0.45);
+  outline-offset: 2px;
+}
+
+.loadBtn {
+  width: fit-content;
+  justify-self: start;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: linear-gradient(135deg, #dceeff, #e2f5ea);
+  color: #233245;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(134, 180, 232, 0.16);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.loadBtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(134, 180, 232, 0.2);
+}
+
+.loadBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.libraryCard {
+  display: grid;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.counter {
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: rgba(223, 246, 234, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  color: #395043;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .filters {
   display: flex;
-  justify-content: space-between;
-  padding: 20px;
-  margin-top: 20px;
-}
-
-
-.loadBtn {
-  background: none;
-  border: 1px solid #ccc;
-  padding: 5px 10px;
-  border-radius: 4px;
-  margin: auto;
-  display: block;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .filterBtn {
-  background: none;
-  border: 1px solid #ccc;
-  padding: 5px 10px;
-  border-radius: 4px;
-  margin-right: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #4f6177;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.filterBtn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(134, 180, 232, 0.28);
 }
 
 .filterActive {
-  text-decoration: underline;
-  color: blue;
+  background: linear-gradient(135deg, #dceeff, #dff6ea);
+  color: #233245;
+  border-color: transparent;
+  box-shadow: 0 10px 24px rgba(134, 180, 232, 0.12);
+}
+
+.statusCard,
+.statusCardError,
+.emptyState {
+  padding: 18px;
+  color: #516277;
+}
+
+.statusCardError {
+  background: rgba(255, 224, 234, 0.8);
+  color: #8f4256;
+}
+
+.emptyState {
+  background: rgba(255, 244, 223, 0.82);
+  color: #856a3d;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 720px) {
+  .uploadCard,
+  .libraryCard {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+  }
+
+  .loadBtn {
+    width: 100%;
+    justify-self: stretch;
+  }
 }

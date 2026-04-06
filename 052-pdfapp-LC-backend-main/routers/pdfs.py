@@ -80,7 +80,8 @@ from langchain_openai import OpenAIEmbeddings
 # Convierte texto en vectores numéricos (embeddings).
 # Sirve para hacer búsqueda semántica sobre los fragmentos del PDF.
 
-from langchain_community.vectorstores import FAISS
+# Importamos dos tipos de vector store: uno en memoria (InMemoryVectorStore) y otro local (FAISS).
+from langchain_community.vectorstores import FAISS, InMemoryVectorStore
 # Base vectorial en memoria o local.
 # Guarda embeddings y permite buscar los fragmentos más parecidos a una pregunta.
 

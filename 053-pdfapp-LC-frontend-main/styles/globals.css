@@ -1,0 +1,81 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg-start: #f8fafc;
+  --bg-end: #f3f7fb;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-strong: #ffffff;
+  --text: #18212f;
+  --muted: #64748b;
+  --border: rgba(148, 163, 184, 0.2);
+  --shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+  --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.06);
+  --blue: #dceeff;
+  --blue-strong: #86b4e8;
+  --mint: #dff6ea;
+  --rose: #ffe0ea;
+  --sand: #fff4df;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  color: var(--text);
+  font-family: 'Manrope', 'Segoe UI', sans-serif;
+  line-height: 1.5;
+  background:
+    radial-gradient(circle at top left, rgba(220, 238, 255, 0.7), transparent 30%),
+    radial-gradient(circle at top right, rgba(223, 246, 234, 0.72), transparent 26%),
+    linear-gradient(180deg, var(--bg-start), var(--bg-end));
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  width: 28rem;
+  height: 28rem;
+  border-radius: 999px;
+  filter: blur(80px);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: -1;
+}
+
+body::before {
+  top: -10rem;
+  left: -8rem;
+  background: rgba(214, 233, 255, 0.5);
+}
+
+body::after {
+  right: -10rem;
+  bottom: -12rem;
+  background: rgba(255, 224, 234, 0.45);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+::selection {
+  background: rgba(134, 180, 232, 0.25);
+}

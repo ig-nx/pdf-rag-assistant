@@ -1,11 +1,21 @@
-import styles from '../styles/layout.module.css'
+import styles from '../styles/layout.module.css';
 
-export default function Layout(props) {
+export default function Layout({ children }) {
   return (
-    <div className={styles.layout}>
-      <h1 className={styles.title}>Basic PDF CRUD App</h1>
-      <p className={styles.subtitle}>By <a href="https://aiaccelera.com/" target="_blank">AI Accelera</a> and <a href="https://aceleradoraai.com/" target="_blank">Aceleradora AI</a></p>
-      {props.children}
-    </div>
-  )
+    <main className={styles.layout}>
+      <section className={styles.hero}>
+        <span className={styles.kicker}>PDF + IA</span>
+        <h1 className={styles.title}>Gestor de PDFs</h1>
+        <p className={styles.subtitle}>
+          Sube documentos, marca su estado y haz preguntas sobre su contenido en una interfaz limpia y serena.
+        </p>
+        <div className={styles.meta}>
+          <span className={styles.metaItem}>R2 privado</span>
+          <span className={styles.metaItem}>Búsqueda semántica</span>
+          <span className={styles.metaItem}>Edición rápida</span>
+        </div>
+      </section>
+      <section className={styles.panel}>{children}</section>
+    </main>
+  );
 }
