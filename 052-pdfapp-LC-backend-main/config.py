@@ -9,11 +9,7 @@ class Settings(BaseSettings):
     )
     
     # Database settings
-    DATABASE_HOST: str
-    DATABASE_NAME: str
-    DATABASE_USER: str
-    DATABASE_PASSWORD: str
-    DATABASE_PORT: int
+    DATABASE_URL: str
     
     # App settings
     app_name: str = "Full Stack PDF CRUD App with LC1"

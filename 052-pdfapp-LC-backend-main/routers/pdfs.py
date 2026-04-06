@@ -18,6 +18,13 @@ from langchain.tools import tool
 from langchain.agents import create_agent
 from langchain.messages import HumanMessage
 
+
+
+from langchain import OpenAI, PromptTemplate
+from langchain.chains import LLMChain
+
+
+
 router = APIRouter(prefix="/pdfs")
 
 def get_db():
@@ -152,3 +159,27 @@ async def ask_pdf(id: int, request: schemas.QuestionRequest, db: Session = Depen
         # Clean up temporary file
         if temp_path and os.path.exists(temp_path):
             os.unlink(temp_path)
+
+
+# LANGCHAIN - Esto es solo un ejemplo de cómo podrías usar LangChain para resumir texto. No está integrado con los PDFs ni con el RAG agent, pero puedes adaptarlo según tus necesidades.
+langchain_llm = OpenAI(temperature=0)
+
+summarize_template_string = """
+        Provide a summary for the following text:
+        {text}
+"""
+
+summarize_prompt = PromptTemplate(
+    template=summarize_template_string,
+    input_variables=['text'],
+)
+
+summarize_chain = LLMChain(
+    llm=langchain_llm,
+    prompt=summarize_prompt,
+)
+
+@router.post('/summarize-text')
+async def summarize_text(text: str):
+    summary = summarize_chain.run(text=text)
+    return {'summary': summary}
