@@ -1,38 +1,142 @@
+# ===== Tipado de Python =====
+
 from typing import List
+# Permite usar tipos como List[str], List[int], etc.
+# Sirve para indicar que una variable o parámetro será una lista.
+
+
+# ===== Base de datos / ORM =====
+
 from sqlalchemy.orm import Session
+# Importa la clase Session de SQLAlchemy.
+# Se usa para interactuar con la base de datos:
+# consultar, insertar, actualizar o borrar datos.
+
+
+# ===== FastAPI =====
+
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
+# APIRouter: crea un grupo de rutas, por ejemplo todas las rutas de /pdfs
+# Depends: permite inyectar dependencias, como la sesión de DB
+# HTTPException: sirve para devolver errores HTTP controlados
+# status: contiene códigos HTTP como 200, 404, 500, etc.
+# UploadFile: representa un archivo subido por el cliente
+# File: indica a FastAPI que el parámetro recibido será un archivo
+
+
+# ===== Módulos propios del proyecto =====
+
 import schemas
+# Importa el archivo schemas.py completo.
+# Normalmente contiene modelos Pydantic para requests y responses.
+
 import crud
+# Importa el archivo crud.py completo.
+# Normalmente contiene funciones para operaciones de base de datos.
+
 from database import SessionLocal
+# Importa la fábrica de sesiones de base de datos.
+# SessionLocal() crea una sesión nueva para usar en cada request.
+
+from schemas import QuestionRequest
+# Importa solo el esquema QuestionRequest desde schemas.py.
+# Se usa cuando quieres recibir una pregunta en el body del request.
+
+
+# ===== Utilidades de Python =====
+
 from uuid import uuid4
+# Genera identificadores únicos.
+# Muy útil para renombrar PDFs subidos y evitar choques de nombres.
 
-# LangChain 1.0 imports for RAG
 import tempfile
-import os
-import requests
-from langchain_community.document_loaders import PyPDFLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_openai import OpenAIEmbeddings
-from langchain_core.vectorstores import InMemoryVectorStore
-from langchain.tools import tool
-from langchain.agents import create_agent
-from langchain.messages import HumanMessage
+# Permite crear archivos o carpetas temporales.
+# Suele usarse para guardar temporalmente un PDF antes de procesarlo.
 
+import os
+# Da acceso a utilidades del sistema operativo:
+# rutas, variables de entorno, existencia de archivos, etc.
+
+import requests
+# Se usa para hacer peticiones HTTP.
+# Solo es necesario si vas a descargar archivos o llamar APIs externas.
+# Si no lo usas, conviene eliminarlo.
+
+
+# ===== LangChain: carga y procesamiento de documentos =====
+
+from langchain_community.document_loaders import PyPDFLoader
+# Cargador de PDFs.
+# Lee un archivo PDF y lo convierte en documentos que LangChain puede procesar.
+
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+# Divide un texto grande en fragmentos más pequeños.
+# Esto es importante en RAG para trabajar por "chunks" en lugar de mandar todo el PDF de una vez.
+
+
+# ===== LangChain: embeddings y vector store =====
+
+from langchain_openai import OpenAIEmbeddings
+# Convierte texto en vectores numéricos (embeddings).
+# Sirve para hacer búsqueda semántica sobre los fragmentos del PDF.
+
+from langchain_community.vectorstores import FAISS
+# Base vectorial en memoria o local.
+# Guarda embeddings y permite buscar los fragmentos más parecidos a una pregunta.
+
+
+# ===== LangChain: agentes y herramientas =====
+
+from langchain.tools import tool
+# Decorador para convertir una función en una herramienta que un agente puede usar.
+
+from langchain.agents import create_agent
+# Crea un agente en LangChain.
+# Un agente decide qué herramienta usar según la instrucción del usuario.
+
+from langchain.messages import HumanMessage
+# Representa un mensaje enviado por un usuario al modelo.
+# Se usa en conversaciones estructuradas con modelos de chat.
+
+# Nota:
+# Estas tres líneas son útiles si estás construyendo un AGENTE.
+# Si tu archivo solo hace RAG sobre PDFs, probablemente no las necesitas.
+
+
+# ===== LangChain clásico =====
+
+from langchain_classic.chains import LLMChain
+# Cadena clásica de LangChain.
+# Toma un prompt + un modelo y ejecuta una llamada al LLM.
+# Se suele usar para resumir, clasificar o reformular texto.
+
+from langchain_classic.chains import RetrievalQA
+# Cadena clásica de preguntas y respuestas con recuperación.
+# Primero busca fragmentos relevantes en la base vectorial,
+# luego usa el modelo para responder en base a esos fragmentos.
+
+
+# ===== LangChain: prompts y modelo =====
 
 from langchain_core.prompts import PromptTemplate
+# Permite definir prompts con variables.
+# Ejemplo:
+# "Resume el siguiente texto: {texto}"
+
 from langchain_openai import ChatOpenAI
-# from langchain import OpenAI, PromptTemplate
-from langchain.chains import LLMChain
+# Cliente para usar modelos de chat de OpenAI desde LangChain.
+# Es la forma moderna de conectarte a modelos tipo chat.
+
+
+# ===== Instancia del modelo =====
+
+llm = ChatOpenAI(model="gpt-5-nano")
+# Crea una instancia del modelo que vas a usar.
+# Luego puedes pasar 'llm' a cadenas como LLMChain o RetrievalQA.
 
 
 
-from langchain.document_loaders import PyPDFLoader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain.embeddings.openai import OpenAIEmbeddings
-from langchain.vectorstores import FAISS
-from langchain.chains import RetrievalQA
-from schemas import QuestionRequest
-llm = ChatOpenAI(model="gpt-5-nano", temperature=0)
+
 
 
 
@@ -87,6 +191,8 @@ def download_pdf_from_url(url: str) -> str:
     response = requests.get(url)
     response.raise_for_status()
 
+    # Crear un archivo temporal para guardar el PDF descargado
+
     temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".pdf")
     temp_file.write(response.content)
     temp_file.close()
@@ -95,13 +201,21 @@ def download_pdf_from_url(url: str) -> str:
 
 
 def create_pdf_rag_agent(pdf_path: str):
-    """Create a RAG agent for a specific PDF file."""
+    """
+    Crear un agente RAG para responder preguntas sobre un PDF específico.
+    Pasos:
+    1.- Cargar el PDF usando PyPDFLoader.
+    2.- Dividir el PDF en fragmentos usando RecursiveCharacterTextSplitter.
+    3.- Crear embeddings de los fragmentos con OpenAIEmbeddings.
+    4.- Guardar los embeddings en una base vectorial (FAISS).
+    5.- Definir una herramienta de búsqueda que use la base vectorial.
+    6.- Crear un agente que use esa herramienta para responder preguntas."""
 
-    # Load the PDF
+    # Cargar el PDF y convertirlo en documentos
     loader = PyPDFLoader(pdf_path)
     documents = loader.load()
 
-    # Split into chunks
+    # Dividir los documentos en fragmentos más pequeños
     text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=1000,
         chunk_overlap=200,
@@ -114,10 +228,10 @@ def create_pdf_rag_agent(pdf_path: str):
     vector_store = InMemoryVectorStore(embeddings)
     vector_store.add_documents(documents=all_splits)
 
-    # Create a search tool
+    # Crear una herramienta de búsqueda que el agente pueda usar
     @tool
     def search_pdf(query: str) -> str:
-        """Search the PDF document for relevant information."""
+        """Buscar en el PDF usando la base vectorial y devolver los fragmentos más relevantes."""
         results = vector_store.similarity_search(query, k=3)
         return "\n\n".join([doc.page_content for doc in results])
 
@@ -125,20 +239,21 @@ def create_pdf_rag_agent(pdf_path: str):
     agent = create_agent(
         model="gpt-4o-mini",
         tools=[search_pdf],
-        system_prompt="""You are a helpful assistant that answers questions about a PDF document.
-        Use the search_pdf tool to find relevant information in the document.
-        Always base your answers on what you find in the document.
-        If you cannot find the answer in the document, say so."""
+        system_prompt="""Eres un asistente experto en responder preguntas sobre documentos PDF.
+        Usa la herramienta search_pdf para buscar información relevante en el PDF cuando recibas una pregunta.
+        Siempre responde de manera clara y concisa, basándote en la información que encuentres
+        en el PDF. Si no encuentras la respuesta en el PDF, di que no puedes responder la pregunta."""
     )
-
     return agent
 
 
+
+# Esta ruta es un ejemplo de cómo usar el agente RAG para responder preguntas sobre un PDF específico. (ignacio)
 @router.post("/{id}/ask")
 async def ask_pdf(id: int, request: schemas.QuestionRequest, db: Session = Depends(get_db)):
-    """Ask a question about a specific PDF document."""
+    """Endpoint para hacer preguntas sobre un PDF específico usando RAG."""
 
-    # Get the PDF from database
+    # 1. Obtener el PDF de la base de datos
     pdf = crud.read_pdf(db, id)
     if pdf is None:
         raise HTTPException(status_code=404, detail="PDF not found")
@@ -173,7 +288,7 @@ async def ask_pdf(id: int, request: schemas.QuestionRequest, db: Session = Depen
 
 
 # LANGCHAIN - Esto es solo un ejemplo de cómo podrías usar LangChain para resumir texto. No está integrado con los PDFs ni con el RAG agent, pero puedes adaptarlo según tus necesidades.
-langchain_llm = OpenAI(temperature=0)
+langchain_llm = llm
 
 summarize_template_string = """
         Provide a summary for the following text:
