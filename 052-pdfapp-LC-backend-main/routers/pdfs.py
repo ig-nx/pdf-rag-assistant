@@ -19,9 +19,20 @@ from langchain.agents import create_agent
 from langchain.messages import HumanMessage
 
 
-
-from langchain import OpenAI, PromptTemplate
+from langchain_core.prompts import PromptTemplate
+from langchain_openai import ChatOpenAI
+# from langchain import OpenAI, PromptTemplate
 from langchain.chains import LLMChain
+
+
+
+from langchain.document_loaders import PyPDFLoader
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain.embeddings.openai import OpenAIEmbeddings
+from langchain.vectorstores import FAISS
+from langchain.chains import RetrievalQA
+from schemas import QuestionRequest
+llm = ChatOpenAI(model="gpt-5-nano", temperature=0)
 
 
 
@@ -183,3 +194,26 @@ summarize_chain = LLMChain(
 async def summarize_text(text: str):
     summary = summarize_chain.run(text=text)
     return {'summary': summary}
+
+
+
+
+
+# La siguiente ruta incluye la tecnica RAG para responder preguntas sobre el archivo PDF. (ignacio) 
+
+@router.post("/qa-pdf/{id}")
+def qa_pdf_by_id(id: int, question_request: QuestionRequest,db: Session = Depends(get_db)):
+    pdf = crud.read_pdf(db, id)
+    if pdf is None:
+        raise HTTPException(status_code=404, detail="PDF not found")
+    print(pdf.file)
+    loader = PyPDFLoader(pdf.file)
+    document = loader.load()
+    text_splitter = RecursiveCharacterTextSplitter(chunk_size=3000,chunk_overlap=400)
+    document_chunks = text_splitter.split_documents(document)
+    embeddings = OpenAIEmbeddings()
+    stored_embeddings = FAISS.from_documents(document_chunks, embeddings)
+    QA_chain = RetrievalQA.from_chain_type(llm=llm,chain_type="stuff",retriever=stored_embeddings.as_retriever())
+    question = question_request.question
+    answer = QA_chain.run(question)
+    return answer

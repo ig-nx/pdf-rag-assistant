@@ -6,7 +6,8 @@ from fastapi.responses import PlainTextResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-# routers: comment out next line till create them
+
+# routers 
 from routers import pdfs
 
 import config
@@ -21,7 +22,7 @@ origins = [
     "http://localhost:3000"
 ]
 
-# CORS configuration, needed for frontend development
+# Configurar CORS para permitir solicitudes desde el frontend (React) en localhost:3000
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -31,7 +32,7 @@ app.add_middleware(
 )
 
 
-# global http exception handler, to handle errors
+# Manejador global de excepciones para mostrar errores de forma legible
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request, exc):
     print(f"{repr(exc)}")
@@ -42,7 +43,7 @@ async def http_exception_handler(request, exc):
 def get_settings():
     return config.Settings()
 
-
+# ruta de prueba para verificar que el backend está funcionando y que las configuraciones se cargan correctamente
 @app.get("/")
 def read_root(settings: config.Settings = Depends(get_settings)):
     # print the app_name configuration

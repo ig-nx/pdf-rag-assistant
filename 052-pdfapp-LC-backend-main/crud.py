@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from fastapi import UploadFile, HTTPException
 import models, schemas
-from config import Settings
+from config import get_settings
 from botocore.exceptions import NoCredentialsError, BotoCoreError
 
 def create_pdf(db: Session, pdf: schemas.PDFRequest):
@@ -40,17 +40,18 @@ def delete_pdf(db: Session, id: int):
     return True
 
 def upload_pdf(db: Session, file: UploadFile, file_name: str):
-    settings = Settings()
+    settings = get_settings()
     s3_client = settings.get_s3_client()
-    BUCKET_NAME = settings.AWS_S3_BUCKET
+    bucket_name = settings.R2_BUCKET
     
     try:
         s3_client.upload_fileobj(
             file.file,
-            BUCKET_NAME,
+            bucket_name,
             file_name
         )
-        file_url = f'https://{BUCKET_NAME}.s3.amazonaws.com/{file_name}'
+        # file_url = settings.build_public_url(file_name)
+        file_url = f"https://bucket-pdf.restak.cl/{file_name}" 
         
         db_pdf = models.PDF(name=file.filename, selected=False, file=file_url)
         db.add(db_pdf)
@@ -59,6 +60,8 @@ def upload_pdf(db: Session, file: UploadFile, file_name: str):
         return db_pdf
     except NoCredentialsError:
         raise HTTPException(status_code=500, detail="Error in AWS credentials")
+    except BotoCoreError as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 # def upload_pdf(db: Session, file: UploadFile, file_name: str):
